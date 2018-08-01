@@ -4,22 +4,22 @@ The basic syntax consists of `ansible` then the host group from `hosts` to run a
 
 ## Simple Modules
 
-Ping hosts
+Ping hosts (verify that Ansible can ping the host, if this fails, check your configs/hosts file and SSH connectivity to the host)
   
 ```
-ansible <HOST_GROUP> -m ping
+ansible <HOST_GROUP> -i hosts -m ping
 ```
 
-Display gathered facts
+Display all gathered facts of host(s)
   
 ```
-ansible <HOST_GROUP> -m setup | less
+ansible <HOST_GROUP> -i hosts -m setup | less
 ```
 
-Filter gathered facts
+Display a subset of gathered facts based on a filter
   
 ```
-ansible <HOST_GROUP> -m setup -a "filter=ansible_distribution*"
+ansible <HOST_GROUP> -i hosts -m setup -a "filter=ansible_distribution*"
 ```
 
 ## Advanced Modules
@@ -27,7 +27,11 @@ ansible <HOST_GROUP> -m setup -a "filter=ansible_distribution*"
 Copy SSH key manually
 
 ```
-ansible <HOST_GROUP> -m authorized_key -a "user=root key='ssh-rsa AAAA...XXX == root@hostname'"
+ansible <HOST_GROUP> -i hosts -m authorized_key -a 'user=root state=present key="ssh-rsa AAAA...XXX == root@hostname"' -k
+
+OR
+
+ansible <HOST_GROUP> -i hosts -m authorized_key -a 'user=root state=present key={{ lookup("file", "~/.ssh/id_rsa.pub") }}' -k
 ```
 	
 Modify file using `lineinfile`
