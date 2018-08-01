@@ -8,6 +8,11 @@ Ping hosts (verify that Ansible can ping the host, if this fails, check your con
   
 ```
 ansible <HOST_GROUP> -i hosts -m ping
+
+OR
+
+# A large set of hosts, where some boxes may be down
+ansible <HOST_GROUP> -i hosts -m ping -T <ssh-timeout-in-secs>
 ```
 
 Display all gathered facts of host(s)
