@@ -1,53 +1,67 @@
 # Running Ad Hoc Commands
 
-The basic syntax consists of `ansible` then the host group from `hosts` to run against, `-m <MODULE_NAME>`, and optionally providing arguments via `-a "OPT_ARGS"`
+The basic syntax consists of `ansible` then the host group from your `hosts` file, `-m <module-name>`, and optionally providing arguments via `-a "your-arguments/module-parameters"`
 
-## Simple Modules
+## Simple Module Usage
 
 Ping hosts (verify that Ansible can ping the host, if this fails, check your configs/hosts file and SSH connectivity to the host)
   
 ```
-ansible <HOST_GROUP> -i hosts -m ping
+# A host or group of hosts
+ansible <host-group> -i hosts \
+                     -m ping
 
 OR
 
 # A large set of hosts, where some boxes may be down
-ansible <HOST_GROUP> -i hosts -m ping -T <ssh-timeout-in-secs>
+ansible <host-group> -i hosts \
+                     -m ping  \
+                     -T <ssh-timeout-in-secs>
 ```
 
 Display all gathered facts of host(s)
   
 ```
-ansible <HOST_GROUP> -i hosts -m setup | less
+ansible <host-group> -i hosts \
+                     -m setup | less
 ```
 
 Display a subset of gathered facts based on a filter
   
 ```
-ansible <HOST_GROUP> -i hosts -m setup -a "filter=ansible_distribution*"
+ansible <host-group> -i hosts \
+                     -m setup \
+                     -a "filter=ansible_distribution*"
 ```
 
-## Advanced Modules
+## Advanced Module Usage
   
 Copy SSH key manually
 
 ```
-ansible <HOST_GROUP> -i hosts -m authorized_key -a 'user=root state=present key="ssh-rsa AAAA...XXX == root@hostname"' -k
+# Pass the key as a string
+ansible <host-group> -i hosts \
+                     -m authorized_key \
+                     -a 'user=root state=present key="ssh-rsa AAAA...XXX == root@hostname"' -k
 
 OR
 
-ansible <HOST_GROUP> -i hosts -m authorized_key -a 'user=root state=present key={{ lookup("file", "~/.ssh/id_rsa.pub") }}' -k
+# Pull contents from your local ssh pub-key file
+ansible <host-group> -i hosts -m authorized_key \
+                     -a 'user=root state=present key={{ lookup("file", "~/.ssh/id_rsa.pub") }}' -k
 ```
 	
 Modify file using `lineinfile`
 
 ```
-ansible all -m lineinfile -a "dest=/etc/group regexp='^(users:x:100:)(.*)' line='\1ldapusername,\2' state=present backrefs=yes"
+ansible <host-group> -i hosts \
+                     -m lineinfile \
+                     -a "dest=/etc/group regexp='^(users:x:100:)(.*)' line='\1ldapusername,\2' state=present backrefs=yes"
 ```
 
 # Running Ansible as a different user
 
-There are multiple ways to control which user account is used when executing Ansible.  It can be controlled via a user's `~/.ssh/config`, via `remote_user` in Ansible or through the Ansible inventory.
+There are multiple ways to control which user account is used when executing Ansible.  It can be controlled via a user's `~/.ssh/config`, via `remote_user` or `-u` in Ansible or through the Ansible inventory.
 
 This has changed drastically between Ansible versions pre-2.0 and post 2.0
 
