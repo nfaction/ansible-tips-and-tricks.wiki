@@ -1,10 +1,10 @@
-The instructions provided here is used to setup Ansible for managing other systems. A unique characteristic of Ansible is that is does not require a centralized management model. Although the instructions are general, the dependency names are specific to Ubuntu.
+The instructions provided here is used to set up Ansible for managing other systems. A unique characteristic of Ansible is that is does not require a centralized management model. Although the instructions are general, the dependency names are specific to Debian based systems.
 
 # Installation on the Ansible server
 
 ## Using pip
 
-### Ansible 2.1
+### Ansible Latest
 ```
 pip install --upgrade pip virtualenv virtualenvwrapper
 virtualenv ansible2.1

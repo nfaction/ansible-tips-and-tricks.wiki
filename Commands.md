@@ -61,7 +61,7 @@ ansible <host-group> -i hosts \
 
 # Running Ansible as a different user
 
-There are multiple ways to control which user account is used when executing Ansible.  It can be controlled via a user's `~/.ssh/config`, via `remote_user` or `-u` in Ansible or through the Ansible inventory.
+There are multiple ways to control which user account is used when executing Ansible.  It can be controlled via a user's `~/.ssh/config`, via `User: root` or `-u` at the Ansible command linpe or through the Ansible inventory.
 
 This has changed drastically between Ansible versions pre-2.0 and post 2.0
 

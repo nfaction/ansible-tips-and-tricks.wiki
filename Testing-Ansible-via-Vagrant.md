@@ -1,5 +1,13 @@
 # Testing Ansible with Vagrant Virtual Machines
 ## Pre-reqs
+
+Please take a moment to install these system requirements to run the Ansible in this repository.
+
+General instructions can be found here:
+
+* Virtualbox: <https://www.virtualbox.org/wiki/Linux_Downloads>
+* Vagrant: <https://www.vagrantup.com/downloads.html>
+
 ### Mac
 1. Install Virtualbox
 
@@ -15,39 +23,75 @@
 
 ### Linux
 
-Installation instructions here: <https://www.virtualbox.org/wiki/Linux_Downloads>
-
 Below is a quick example of an older Debian based OS install
 
 1. Install Virtualbox: <http://www.howopensource.com/2013/04/install-virtualbox-ubuntu-ppa/>
-
-	```
-	sudo apt-get install dkms
-	wget -q http://download.virtualbox.org/virtualbox/debian/oracle_vbox.asc -O- | sudo apt-key add -
-	sudo sh -c 'echo "deb http://download.virtualbox.org/virtualbox/debian trusty contrib" >> /etc/apt/sources.list.d/virtualbox.list'
-	sudo apt-get update
-	sudo apt-get install virtualbox-5.0
-	```
-
 1. Install Vagrant
 
 	```
 	sudo apt-get install vagrant
 	```
 
+## Install Ansible
+
+Since it's not uncommon to pin Ansible to a certain version, or need and older version to work with an older Ansible repository, it is strongly recommended that you Ansible inside a Virtual Environment (`virtualenv`)
+
+### Latest Ansible version
+
+```
+# Install virtualenv
+pip install virtualenv virtualenvwrapper
+
+# Create VirtualEnv
+cd ~/
+
+virtualenv ansible-2
+
+. ~/ansible-2/bin/activate
+
+# Install Ansible
+pip install ansible
+```
+
+### Ansible version 1.9
+
+```
+# Install virtualenv
+pip install virtualenv virtualenvwrapper
+
+# Install Ansible
+cd ~/
+
+# Create VirtualEnv
+virtualenv ansible-1-9
+
+. ansible-1-9/bin/activate
+
+# Install Ansible
+pip install ansible==1.9.3
+```
+
 ## Basic Ansible Ping Demo using Vagrant
 
-1. Clone this repo and get started:
-
-	```
-        # Clone this repository
-	git clone https://github.com/nfaction/ansible-tips-and-tricks.git
- 
-	cd ansible-tips-and-tricks/
-	cd examples/vagrant
-	vagrant up
-
-	```
+1. Clone this repo and launch your VM to get started:
+    
+    ```
+    # Clone this repository
+    git clone https://github.com/nfaction/ansible-tips-and-tricks.git
+    cd ansible-tips-and-tricks/
+    
+    # cd to the Vagrant directory
+    cd examples/vagrant
+    
+    # Start up your test Ansible VM (Yes, I know this is an older Ubuntu 14, it's easier to use for this demo.)
+    vagrant up
+    
+    # Verify that vagrant box is ssh-able
+    vagrant ssh
+    
+    # If you get a prompt like this: "vagrant@vagrant-ubuntu-trusty-64:~$", exit
+    exit
+    ```
 	
 1. Change into Ansible Deployment directory
 
@@ -67,11 +111,14 @@ Below is a quick example of an older Debian based OS install
 	# Enter password: 'vagrant'
 	exit
 	
+	# Try to Ansible ping (Password: vagrant)
+	ansible single-box -i hosts -m ping -u vagrant --ask-pass
+	
 	# Copy in SSH keys
-	ansible-playbook playbooks/copy_ssh_keys.yml -i hosts --limit single-ubuntu --ask-pass -u vagrant
+	ansible-playbook playbooks/copy_ssh_keys.yml -i hosts --limit single-box --ask-pass -u vagrant
 	
 	# Test SSH login as 'root'
-	ansible examples -m ping -i hosts --limit single-ubuntu -u root
+	ansible examples -m ping -i hosts --limit single-box -u root
 	```
 	
 ## What just happened
@@ -80,13 +127,13 @@ Below is a quick example of an older Debian based OS install
 
 	```
 	vim hosts_1.9
-	vim hosts_2.0
+	vim hosts_2
 	```
 	
 	Please take note of the symbolic link for `hosts`
 	
 	```
-	hosts -> hosts_2.0
+	hosts -> hosts_2
 	```
 	
 1. Take note of how the `limit` is used to prevent non-running hosts from failing.
