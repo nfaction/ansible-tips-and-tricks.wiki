@@ -1,4 +1,4 @@
-# Running Ad Hoc Commands
+Here are some examples or running ad-hoc Ansible commands.
 
 The basic syntax consists of `ansible` then the host group from your `hosts` file, `-m <module-name>`, and optionally providing arguments via `-a "your-arguments/module-parameters"`
 
