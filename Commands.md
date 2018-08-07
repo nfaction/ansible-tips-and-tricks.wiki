@@ -61,9 +61,11 @@ ansible <host-group> -m lineinfile                    \
                          backrefs=yes"
 ```
 
-# Running Ansible as a different user
+## Running Ansible as a different user
 
-There are multiple ways to control which user account is used when executing Ansible.  It can be controlled via a user's `~/.ssh/config`, via `User: root` or `-u` at the Ansible command linpe or through the Ansible inventory.
+There are multiple ways to control which user account is used when executing Ansible.
+
+### Specifying differnt user or login at CLI
 
 This has changed drastically between Ansible versions pre-2.0 and post 2.0
 
@@ -83,69 +85,125 @@ Using a specific `SSH` private key:
 ansible -m ping hosts --private-key=~/.ssh/keys/id_rsa -u centos
 ```
 
-# Passing Variables via CLI
+### Override Ansible Paramiko with `~/.ssh/config`
 
-Variables can be pesky, but sometimes are required to be passed in via the CLI.  Any variable can be set via the command line.  Often the command line is the be all, end all in variable overrides.
+You can override Ansible entirely by modifying a user's `~/.ssh/config`.
 
-Passing arguments:
+When using vagrant VMs, the host identity may change frequently, so it may be useful to prevent any `known_hosts` checking, etc.
 
 ```
-ansible-playbook playbooks/atmo_playbook.yml -e "ATMOUSERNAME=atmouser"
+Host <ansible-target-host-ip/dns>
+    UserKnownHostsFile /dev/null
+    StrictHostKeyChecking no
+    PasswordAuthentication no
+    IdentitiesOnly yes
+    LogLevel FATAL
+
 ```
 
-# Limiting Playbook/Task Runs
+You may want to tunnel to a host via ssh, or some other means as well.
 
-When writing Ansible, sometimes it is tedious to make a change in a `playbook` or `task`, then run the `playbook`  It can sometimes be very helpful to run a module directly as shown above, but only against a single development host.
+```
+Host <ansible-target-host-ip/dns>
+  ProxyCommand ssh -q -W %h:%p <ssh-accessible-host-to-proxy-through>
+```
 
-## Limit to one or more hosts
+## Passing Variables via CLI
+
+Variables can be pesky, but sometimes are required to be passed in via the CLI.  Any variable can be set via the command line.  Often the command line is the be all, end all, in variable overrides. There is a hierarchy of how variables are determined can be found [here.](https://docs.ansible.com/ansible/latest/user_guide/playbooks_variables.html#variable-precedence-where-should-i-put-a-variable)
+
+The short of it is that CLI always wins, `<role-name>/defaults/main.yml` is the lowest level and can be overriden by anything, including `set_fact` module.
+
+Overriding a role variable:
+
+```
+# Override a default variable for special cases
+ansible-playbook playbooks/ssh.yml -e 'ssh_port=2222'
+```
+
+Passing a list to a role/playbook:
+
+```
+# Passing a list that would normally look like this:
+#
+# test_list:
+#   - 1
+#   - 2
+#   - 3
+#
+ansible-playbook -c local -i localhost, test.yml --extra-vars='{"test_list": [1,2,3]}'
+```
+
+## Limiting hosts for Playbook Runs
+
+When writing Ansible, sometimes it is tedious to make a change in a `playbook` or `task`, then run the `playbook`  It can sometimes be very helpful to run a module directly as shown above, but only against a single development host or even a subset of hosts.
+
+### Displaying a list of target hosts before running
+
+Sometimes host groups can be very large, and it can be extremely important to know which hosts you are actually going to target with your command.
+
+Here's an example:
+
+```
+# This command will show which hosts will be targeted, once per play.
+ansible-playbook playbooks/PLAYBOOK_NAME.yml --limit 'host-group-1' --list-hosts
+```
+
+### Limit to one or more hosts
+
 This is required when one wants to run a `playbook` against a host group, but only against one or more members of that group.
 
 Limit to one host
 
 ```
-ansible-playbook playbooks/PLAYBOOK_NAME.yml --limit "host1"
+# Target ONLY host1, where host1 would be defined in your hosts file
+ansible-playbook playbooks/PLAYBOOK_NAME.yml --limit 'host1'
 ```
 	
-Limit to multiple hosts
+Limit to multiple hosts (In some cases. a comma `,` can be used instead of a `:`)
 
 ```
-ansible-playbook playbooks/PLAYBOOK_NAME.yml --limit "host1,host2"
+# Target ONLY host1, and host2
+ansible-playbook playbooks/PLAYBOOK_NAME.yml --limit 'host1:host2'
 ```
 
 Negated limit. **NOTE:** Single quotes MUST be used to prevent bash interpolation.
 
 ```
+# Target ALL hosts EXCEPT host1
 ansible-playbook playbooks/PLAYBOOK_NAME.yml --limit 'all:!host1'
 ```
 
 Limit to host group
 
 ```
+# Target the Ansible host group group1
 ansible-playbook playbooks/PLAYBOOK_NAME.yml --limit 'group1'
 ```
 
-## Limiting Tasks with Tags
+## Limiting Play/Task/Role executions with Tags
 
 Limit to all tags matching `install`
 
 ```
+# Run ONLY tasks with tag install
 ansible-playbook playbooks/PLAYBOOK_NAME.yml --tags 'install'
 ```
 
 Skip any tag matching `sudoers`
 
 ```
+# Skip ALL tags except for tasks tagged with sudoers
 ansible-playbook playbooks/PLAYBOOK_NAME.yml --skip-tags 'sudoers'
 ```
 
-# Troubleshooting Ansible
+## Troubleshooting Ansible
 
-<http://docs.ansible.com/ansible/playbooks_checkmode.html>
+Somtimes Ansible cache can get stale, or you might have some bad syntax, below are some troubleshooting steps.
 
-## Busted Cache
+### Busted Cache
+
 Sometimes Ansible has a tendency to hold on to variables too long, which causes Ansible to think that a task/operation had already been done or changed when in fact it didn't.
-
-A simple fix is to flush the `redis` cache during a code execution.
 
 This can be done like this:
 
@@ -153,42 +211,11 @@ This can be done like this:
 ansible-playbook playbooks/PLAYBOOK_NAME.yml --flush-cache
 ```
 
-## Check for bad syntax
+#### Checking Redis
 
-One can check to see if code contains any syntax errors by running the playbook.
+A simple fix is to flush the `redis` cache during a code execution. *NOTE:* this only applies if `fact_caching = redis` NOT `memory`. If using `memory` flush-cache will still help, but cache is handled differently in `redis`.
 
-Check for bad syntax:
-
-```
-ansible-playbook playbooks/PLAYBOOK_NAME.yml --syntax-check
-```
-
-## Running a playbook in dry-run mode
-
-Sometimes it can be useful to see what Ansible might do, but without actually changing anything.  
-
-One can run in dry-run mode like this:
-
-```
-ansible-playbook playbooks/PLAYBOOK_NAME.yml --check
-```
-
-# When all else fails
-
-## Modules
-Sometimes Ansible just can't cut performing a task using the built-in modules.  Raw module to the rescue!
-
-Using `raw` module to run command similar to running directly via `SSH`:
-
-```
-ansible -m raw -s -a "yum install libselinux-python -y" new-atmo-images
-```
-
-Other times, Ansible's modules either aren't well defined yet, or simply do not exist.  This is a use case for using `shell` and `command` modules.  More information for [shell](http://docs.ansible.com/ansible/shell_module.html) and [command](http://docs.ansible.com/ansible/command_module.html) modules.
-
-The main differences between the two comes down to what kind of command one wishes to run.  If the command uses IO redirection of ANY sort, use `shell`.  If the command only contains CLI flags, `command` module will suffice.
-
-## Checking Redis
+*NOTE:* Only perform these steps if you have `fact_caching = redis` set in your `ansible.cfg`
 
 Command reference: <http://redis.io/commands>
 
@@ -228,6 +255,45 @@ ansible localhost -m redis -a "command=flush flush_mode=all" -c local
 Running Redis on OS X as a daemon
 
 <http://naleid.com/blog/2011/03/05/running-redis-as-a-user-daemon-on-osx-with-launchd>
+
+### Check for bad syntax
+
+One can check to see if code contains any syntax errors by running the playbook.
+
+Check for bad syntax:
+
+```
+ansible-playbook playbooks/PLAYBOOK_NAME.yml --syntax-check
+```
+
+### Running a playbook in dry-run mode
+
+Sometimes it can be useful to see what Ansible might do, but without actually changing anything.  
+
+One can run in dry-run mode like this:
+
+```
+ansible-playbook playbooks/PLAYBOOK_NAME.yml --check
+```
+
+## When all else fails
+
+### Modules
+
+Sometimes Ansible just can't cut performing a task using the built-in modules.  Raw module to the rescue!
+
+Using `raw` module to run command similar to running directly via `SSH`:
+
+```
+# Install an Ansible Python dependency via raw, since paramiko will fail otherwise
+ansible <host-group> -m raw -s -a "yum install libselinux-python -y"
+```
+
+Other times, Ansible's modules either aren't well defined yet, or simply do not exist.  This is a use case for using `shell` and `command` modules.  More information for [shell](http://docs.ansible.com/ansible/shell_module.html) and [command](http://docs.ansible.com/ansible/command_module.html) modules.
+
+The main differences between the two comes down to what kind of command one wishes to run.  If the command uses IO redirection of ANY sort, use `shell`.  If the command only contains CLI flags, `command` module will suffice.
+
+
 
 ## Write your own module
 There is a wealth of modules available, and writing your own should only be done as an absolute last resort.
