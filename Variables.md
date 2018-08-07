@@ -39,3 +39,6 @@ OR
 - include: Ubuntu.yml
   when: ansible_distribution == "Ubuntu"
 ```
+
+
+ansible_service_mgr

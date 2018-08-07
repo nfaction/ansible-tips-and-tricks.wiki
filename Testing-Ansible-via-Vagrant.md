@@ -73,7 +73,7 @@ pip install ansible==1.9.3
 
 ## Basic Ansible Ping Demo using Vagrant
 
-1. Clone this repo and launch your VM to get started:
+1. Clone this repository and launch your VM to get started:
     
     ```
     # Clone this repository

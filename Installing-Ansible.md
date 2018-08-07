@@ -1,5 +1,3 @@
-# Install Ansible
-
 Since it's not uncommon to pin Ansible to a certain version, or need and older version to work with an older Ansible repository, it is strongly recommended that you Ansible inside a Virtual Environment (`virtualenv` or VENV)
 
 Ansible is under heavy development, and certain Ansible modules you may want use may work much better under certain versions than latest, which is why we recommend running in a VENV.
