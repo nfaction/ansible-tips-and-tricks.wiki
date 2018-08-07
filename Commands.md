@@ -13,7 +13,7 @@ ansible <host-group> -m ping
 OR
 
 # A large set of hosts, where some boxes may be down
-ansible <host-group> -m ping  \
+ansible <host-group> -m ping \
                      -T <ssh-timeout-in-secs>
 ```
 
