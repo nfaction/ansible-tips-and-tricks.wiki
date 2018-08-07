@@ -60,25 +60,27 @@ pip install ansible==1.9.3
 
 ## Troubleshooting Pip
 
-Older version of `pip` and `setuptools`
+Here are some issues you may run into...
 
-```
-# Fix: Activate your VENV (If applicable)
-pip install -U pip
-pip install -U setuptools
-```
+* Older version of `pip` and `setuptools`
 
-Pip fails due to `http://pypi.python.org/simple` endpoint issue:
+    ```
+    # Fix: Activate your VENV (If applicable)
+    pip install -U pip
+    pip install -U setuptools
+    ```
 
-```
-# Fix: upgrade pip to fix permanently
-pip install -U pip -i https://pypi.python.org/simple/
-```
+* Pip fails due to `http://pypi.python.org/simple` endpoint issue:
 
-If you get pypi SSL errors TLSv1.1:
+    ```
+    # Fix: upgrade pip to fix permanently
+    pip install -U pip -i https://pypi.python.org/simple/
+    ```
 
-```
-# Fix: Activate your VENV (If applicable)
-curl https://bootstrap.pypa.io/get-pip.py | python
-```
+* If you get pypi SSL errors TLSv1.1:
+    
+    ```
+    # Fix: Activate your VENV (If applicable)
+    curl https://bootstrap.pypa.io/get-pip.py | python
+    ```
 
