@@ -8,55 +8,57 @@ Ping hosts (verify that Ansible can ping the host, if this fails, check your con
   
 ```
 # A host or group of hosts
-ansible <host-group> -i hosts \
-                     -m ping
+ansible <host-group> -m ping
 
 OR
 
 # A large set of hosts, where some boxes may be down
-ansible <host-group> -i hosts \
-                     -m ping  \
+ansible <host-group> -m ping  \
                      -T <ssh-timeout-in-secs>
 ```
 
 Display all gathered facts of host(s)
   
 ```
-ansible <host-group> -i hosts \
-                     -m setup | less
+ansible <host-group> -m setup | less
 ```
 
 Display a subset of gathered facts based on a filter
   
 ```
-ansible <host-group> -i hosts \
-                     -m setup \
+ansible <host-group> -m setup \
                      -a "filter=ansible_distribution*"
 ```
 
 ## Advanced Module Usage
   
-Copy SSH key manually
+Copy SSH key manually (Note: this assumes you have root password access. If not, modify `user=` to point to your specified user. Also `-k` will prompt for ssh password.)
 
 ```
 # Pass the key as a string
-ansible <host-group> -i hosts \
-                     -m authorized_key \
-                     -a 'user=root state=present key="ssh-rsa AAAA...XXX == root@hostname"' -k
+ansible <host-group> -k -m authorized_key \
+                     -a 'user=root        \
+                         state=present    \
+                         key="ssh-rsa AAAA...XXX == root@hostname"'
 
 OR
 
 # Pull contents from your local ssh pub-key file
-ansible <host-group> -i hosts -m authorized_key \
-                     -a 'user=root state=present key={{ lookup("file", "~/.ssh/id_rsa.pub") }}' -k
+ansible <host-group> -k -m authorized_key \
+                     -a 'user=root        \
+                         state=present    \
+                         key={{ lookup("file", "~/.ssh/id_rsa.pub") }}'
 ```
 	
 Modify file using `lineinfile`
 
 ```
-ansible <host-group> -i hosts \
-                     -m lineinfile \
-                     -a "dest=/etc/group regexp='^(users:x:100:)(.*)' line='\1ldapusername,\2' state=present backrefs=yes"
+ansible <host-group> -m lineinfile                    \
+                     -a "dest=/etc/group              \
+                         regexp='^(users:x:100:)(.*)' \
+                         line='\1ldapusername,\2'     \
+                         state=present                \
+                         backrefs=yes"
 ```
 
 # Running Ansible as a different user
