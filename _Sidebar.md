@@ -1,1 +1,2 @@
-* [Installing Ansible](Installing Ansible)
+* [[Home|Home]]
+* [[Installing Ansible|Installing Ansible]]
