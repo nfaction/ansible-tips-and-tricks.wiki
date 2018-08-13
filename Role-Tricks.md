@@ -7,7 +7,7 @@ First need a `set_fact` to remap `{{ playbook_dir }}`:
 ```
   pre_tasks:
 
-    # Workaround to run playbook inside this role (not needed in run in nova-deploy/<playbook>.yaml)
+    # Workaround to run playbook inside this role
     - name: set playbook dir when running this playbook here
       set_fact:
         ansible_root_dir: "{{ playbook_dir | regex_replace('/roles/role-name', '') }}"
