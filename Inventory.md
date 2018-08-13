@@ -91,3 +91,21 @@ ADMIN_LDAP_GROUP: admin
 SERVER: ldap.domain.com
 
 ```
+
+## Overriding SSH/Paramiko Connections
+
+Overriding at `ansible` command line:
+
+``` bash
+# Using Ansible reserved variables for ssh connection
+ansible-playbook yourplaybook.yml -e ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+# Using Ansible's variable
+ansible-playbook yourplaybook.yml -e host_key_checking=false
+```
+
+Using environment variables:
+
+``` bash
+export ANSIBLE_HOST_KEY_CHECKING=False
+```
