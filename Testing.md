@@ -6,6 +6,8 @@ Travis.ci:
 
 * `travis.ci` + `docker`: <https://blog.travis-ci.com/2017-11-30-testing-ansible-roles-using-docker-on-travis>
 * Main site: <https://travis-ci.org/>
+* A simple example:
+  * <https://travis-ci.org/nfaction/ansible-rclone>
 
 ## Self-hosted/offline tools
 
