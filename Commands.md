@@ -6,7 +6,7 @@ The basic syntax consists of `ansible` then the host group from your `hosts` fil
 
 Ping hosts (verify that Ansible can ping the host, if this fails, check your configs/hosts file and SSH connectivity to the host)
   
-```
+``` yaml
 # A host or group of hosts
 ansible <host-group> -m ping
 
@@ -19,13 +19,13 @@ ansible <host-group> -m ping \
 
 Display all gathered facts of host(s)
   
-```
+``` yaml
 ansible <host-group> -m setup | less
 ```
 
 Display a subset of gathered facts based on a filter
   
-```
+``` yaml
 ansible <host-group> -m setup \
                      -a "filter=ansible_distribution*"
 ```
@@ -34,7 +34,7 @@ ansible <host-group> -m setup \
   
 Copy SSH key manually (Note: this assumes you have root password access. If not, modify `user=` to point to your specified user. Also `-k` will prompt for ssh password.)
 
-```
+``` yaml
 # Pass the key as a string
 ansible <host-group> -k -m authorized_key \
                      -a 'user=root        \
@@ -52,7 +52,7 @@ ansible <host-group> -k -m authorized_key \
 	
 Modify file using `lineinfile`
 
-```
+``` yaml
 ansible <host-group> -m lineinfile                    \
                      -a "dest=/etc/group              \
                          regexp='^(users:x:100:)(.*)' \
@@ -75,13 +75,13 @@ When running from the command line, one can just specify which user account to r
 
 Specifying a user:
 
-```
+``` yaml
 ansible-playbook playbooks/atmo_playbook.yml --user atmouser
 ```
 
 Using a specific `SSH` private key:
 
-```
+``` yaml
 ansible -m ping hosts --private-key=~/.ssh/keys/id_rsa -u centos
 ```
 
@@ -91,7 +91,7 @@ You can override Ansible entirely by modifying a user's `~/.ssh/config`.
 
 When using vagrant VMs, the host identity may change frequently, so it may be useful to prevent any `known_hosts` checking, etc.
 
-```
+``` yaml
 Host <ansible-target-host-ip/dns>
     UserKnownHostsFile /dev/null
     StrictHostKeyChecking no
@@ -103,7 +103,7 @@ Host <ansible-target-host-ip/dns>
 
 You may want to tunnel to a host via ssh, or some other means as well.
 
-```
+``` yaml
 Host <ansible-target-host-ip/dns>
   ProxyCommand ssh -q -W %h:%p <ssh-accessible-host-to-proxy-through>
 ```
@@ -116,14 +116,14 @@ The short of it is that CLI always wins, `<role-name>/defaults/main.yml` is the 
 
 Overriding a role variable:
 
-```
+``` bash
 # Override a default variable for special cases
 ansible-playbook playbooks/ssh.yml -e 'ssh_port=2222'
 ```
 
 Passing a list to a role/playbook:
 
-```
+``` bash
 # Passing a list that would normally look like this:
 #
 # test_list:
@@ -144,7 +144,7 @@ Sometimes host groups can be very large, and it can be extremely important to kn
 
 Here's an example:
 
-```
+``` bash
 # This command will show which hosts will be targeted, once per play.
 ansible-playbook playbooks/PLAYBOOK_NAME.yml --limit 'host-group-1' --list-hosts
 ```
@@ -155,28 +155,28 @@ This is required when one wants to run a `playbook` against a host group, but on
 
 Limit to one host
 
-```
+``` bash
 # Target ONLY host1, where host1 would be defined in your hosts file
 ansible-playbook playbooks/PLAYBOOK_NAME.yml --limit 'host1'
 ```
 	
 Limit to multiple hosts (In some cases. a comma `,` can be used instead of a `:`)
 
-```
+``` bash
 # Target ONLY host1, and host2
 ansible-playbook playbooks/PLAYBOOK_NAME.yml --limit 'host1:host2'
 ```
 
 Negated limit. **NOTE:** Single quotes MUST be used to prevent bash interpolation.
 
-```
+``` bash
 # Target ALL hosts EXCEPT host1
 ansible-playbook playbooks/PLAYBOOK_NAME.yml --limit 'all:!host1'
 ```
 
 Limit to host group
 
-```
+``` bash
 # Target the Ansible host group group1
 ansible-playbook playbooks/PLAYBOOK_NAME.yml --limit 'group1'
 ```
@@ -185,14 +185,14 @@ ansible-playbook playbooks/PLAYBOOK_NAME.yml --limit 'group1'
 
 Limit to all tags matching `install`
 
-```
+``` bash
 # Run ONLY tasks with tag install
 ansible-playbook playbooks/PLAYBOOK_NAME.yml --tags 'install'
 ```
 
 Skip any tag matching `sudoers`
 
-```
+``` bash
 # Skip ALL tags except for tasks tagged with sudoers
 ansible-playbook playbooks/PLAYBOOK_NAME.yml --skip-tags 'sudoers'
 ```
@@ -207,7 +207,7 @@ Sometimes Ansible has a tendency to hold on to variables too long, which causes 
 
 This can be done like this:
 
-```
+``` bash
 ansible-playbook playbooks/PLAYBOOK_NAME.yml --flush-cache
 ```
 
@@ -224,31 +224,31 @@ Sometimes it may be neccessary to manually check Redis for gathered facts from a
 1. Log in to Ansible controller, if Ansible is not running on your local machine
 1. Login to Redis
 	
-	```
+	``` bash
 	redis-cli
 	```
 	
 1. List all stored entries for Ansible
 
-	```
+	``` bash
 	KEYS ansible*
 	```	
 
 1. Find the entry for the remote host and display the gathered facts for that host
 
-	```
+	``` bash
 	MGET "ansible_factsXXX.XXX.XXX.XXX"
 	```
 
 1. Exit Redis
 
-	```
+	``` bash
 	quit
 	```
 
 Manually flushing controller's redis cache
 
-```
+``` bash
 ansible localhost -m redis -a "command=flush flush_mode=all" -c local
 ```
 
@@ -262,7 +262,7 @@ One can check to see if code contains any syntax errors by running the playbook.
 
 Check for bad syntax:
 
-```
+``` bash
 ansible-playbook playbooks/PLAYBOOK_NAME.yml --syntax-check
 ```
 
@@ -272,7 +272,7 @@ Sometimes it can be useful to see what Ansible might do, but without actually ch
 
 One can run in dry-run mode like this:
 
-```
+``` bash
 ansible-playbook playbooks/PLAYBOOK_NAME.yml --check
 ```
 
@@ -284,7 +284,7 @@ Sometimes Ansible just can't cut performing a task using the built-in modules.  
 
 Using `raw` module to run command similar to running directly via `SSH`:
 
-```
+``` bash
 # Install an Ansible Python dependency via raw, since paramiko will fail otherwise
 ansible <host-group> -m raw -s -a "yum install libselinux-python -y"
 ```

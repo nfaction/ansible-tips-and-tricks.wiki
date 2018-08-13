@@ -12,7 +12,7 @@ Instead of writing a `deploy-blah-centos.yml` and `deploy-blah-ubuntu.yml`, you 
 
 As an example, consider the example for the `ntp` role below, which can also be found in this repository. As you can see, the bulk of the operational code sits inside `tasks/main.yml`, sensible default variables for ALL possible options can be found in `defaults/main,yml`. To specify differences in variables or configuration files, you can make them specifically for a particular OS major or minor version in `vars/<distribution>.yml` or `templates/<distribution>.<file>.j2` respectively. This can of course be broken down further, but at a top-level, this will give you the basics you need to build better Ansible.
 
-```
+``` bash
 ntp/
 ├── defaults
 │   └── main.yml
@@ -35,7 +35,7 @@ Here are some basic rules or things to consider while building your role. All st
 
 1. Gather facts, pull in any variables you need to perform the tasks in this role. Just remember that all variables in `defaults/main.yml` are already loaded, but can be overriden by literally anything else that is included. Anything that is common across all your environments should be placed in `defaults/main.yml`
 
-    ```
+    ``` yaml
     - include_vars: <variable-file>.yml
 
     OR
@@ -48,7 +48,7 @@ Here are some basic rules or things to consider while building your role. All st
 
 2. Install dependencies, packages and other tools that are critical to the rest of the role.
 
-    ```
+    ``` yaml
     # Let Ansible variables figure out the package manager (Supported by most versions of Ansible)
     - action: >
         {{ ansible_pkg_mgr }} name={{ item }} state=present update_cache=yes
@@ -103,8 +103,9 @@ Here are some basic rules or things to consider while building your role. All st
 
 1. Copy, template and populate files, configuration files, credentials and other items required to configure a service or software installation
 
-    ```
-    # Template a configuration file that needs variables populated as part of copy. Automatically pathed to "<role-name>/templates/"
+    ``` yaml
+    # Template a configuration file that needs variables populated as part of copy. 
+    # Automatically pathed to "<role-name>/templates/"
     - template:
         src: "{{ item }}"
         dest: /path/to/config/file
@@ -115,7 +116,8 @@ Here are some basic rules or things to consider while building your role. All st
     
     OR
     
-    # Copy files to host (Does not allow changes in-flight, use template module instead) Automatically pathed to "<role-name>/files/"
+    # Copy files to host (Does not allow changes in-flight, use template module instead)
+    # Automatically pathed to "<role-name>/files/"
     - copy:
         src: "{{ item }}"
         dest: /path/to/config/file
@@ -135,8 +137,9 @@ Here are some basic rules or things to consider while building your role. All st
 1. Start or Enable Services
 
 
-    ```
-    # Start and enable service(s) on boot. Service module automatically redirects to SystemD, and is safe to use.
+    ``` yaml
+    # Start and enable service(s) on boot. Service module automatically redirects to SystemD, 
+    # and is safe to use.
     - service:
         name: "{{ item }}"
         state: started
@@ -165,7 +168,7 @@ Here are some basic rules or things to consider while building your role. All st
 
 1. Perform any cleanup, or tests
 
-    ```
+    ``` yaml
     # Remove any files that aren't needed anymore
     - file:
         path: "{{ item }}"
@@ -176,7 +179,8 @@ Here are some basic rules or things to consider while building your role. All st
 
     OR
     
-    # Run any test Bash or Python script to verify functionality of Software/Service. Scripts are automatically pathed to "<role-name>/files/", unless you provide a full path elsewhere.
+    # Run any test Bash or Python script to verify functionality of Software/Service. 
+    # Scripts are automatically pathed to "<role-name>/files/", unless you provide a full path elsewhere.
     - script: <my-script-to-run-on-remote-host>.sh
     
     OR

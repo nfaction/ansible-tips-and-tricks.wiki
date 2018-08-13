@@ -6,13 +6,13 @@ Ansible is under heavy development, and certain Ansible modules you may want use
 
 Be sure that `pip` is installed. A simple way to do this is through `easy_install`.
 
-```
+``` bash
 $ sudo easy_install pip
 ```
 
 After pip has been installed, it's highly recommended to install Ansible inside a Python Virtual Environment. Do this by running this:
 
-```
+``` bash
 # Install virtualenv
 pip install virtualenv
 
@@ -28,7 +28,7 @@ Full installation instructions can be found here: [Ansible Installation Document
 
 To use the `examples` Ansible in this repository, please set up this VENV.
 
-```
+``` bash
 # Use home for simplicity
 cd ~/
 
@@ -45,7 +45,7 @@ pip install ansible
 
 To use the `examples` Ansible in this repository, please set up this VENV.
 
-```
+``` bash
 # Use home for simplicity
 cd ~/
 
@@ -64,7 +64,7 @@ Here are some issues you may run into...
 
 * Older version of `pip` and `setuptools`
 
-    ```
+    ``` bash
     # Fix: Activate your VENV (If applicable)
     pip install -U pip
     pip install -U setuptools
@@ -72,14 +72,14 @@ Here are some issues you may run into...
 
 * Pip fails due to `http://pypi.python.org/simple` endpoint issue:
 
-    ```
+    ``` bash
     # Fix: upgrade pip to fix permanently
     pip install -U pip -i https://pypi.python.org/simple/
     ```
 
 * If you get pypi SSL errors TLSv1.1:
     
-    ```
+    ``` bash
     # Fix: Activate your VENV (If applicable)
     curl https://bootstrap.pypa.io/get-pip.py | python
     ```
